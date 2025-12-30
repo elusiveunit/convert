@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" class="no-js">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Unit converter</title>
+		<style>:root {
+	--body-bg: #fafafa;
+	--text-color: #333;
+	--field-bg: #fff;
+	--result-bg: #eaeaea;
+	--field-border: #666;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--body-bg: #222;
+		--text-color: #eee;
+		--field-bg: #333;
+		--result-bg: #111;
+		--field-border: #999;
+	}
+}
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+body {
+	max-width: 60rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem;
+	background-color: var(--body-bg);
+	color: var(--text-color);
+	font-family: system-ui, sans-serif;
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+h1 {
+	font-size: 2rem;
+}
+div {
+	margin-top: 1rem;
+}
+input,
+textarea,
+select {
+	font: inherit;
+}
+select,
+input {
+	margin-block: 0.5rem;
+}
+option,
+optgroup {
+	font-size: 1rem;
+}
+input,
+textarea {
+	border: 1px solid var(--field-border);
+	border-radius: 0.25rem;
+	background-color: var(--field-bg);
+	color: inherit;
+}
+input {
+	padding: 0.125rem 0.5rem;
+}
+textarea {
+	display: block;
+	width: 100%;
+	padding: 0.75rem;
+	resize: vertical;
+}
+textarea[readonly] {
+	background-color: var(--result-bg);
+}
+</style>
+	</head>
+	<body>
+		<noscript>Requires JavaScript</noscript>
+
+		<h1>Unit converter</h1>
+		<p>
+			All numbers in the entered text will be converted. Periods and commas are
+			treated as decimal separators.
+		</p>
+
+		<div>
+			<label for="input">Convert</label>
+			<textarea id="input" rows="5"></textarea>
+		</div>
+
+		<div>
+			<label for="from">From</label>
+			<select id="from"></select>
+
+			<label for="to">to</label>
+			<select id="to"></select>
+
+			<span>with</span>
+			<label for="precision">decimal precision</label>
+			<input type="number" id="precision" size="1" value="2" min="-9" max="9" />
+		</div>
+
+		<div>
+			<label for="output">Result:</label>
+			<textarea id="output" rows="5" readonly></textarea>
+		</div>
+
+		<script>
+(() => {
+	document.documentElement.classList.remove('no-js');
+	document.documentElement.classList.add('js');
+	const GROUPS = {
+		Length: {
+			in: 'Inches',
+			cm: 'Centimeters',
+			ft: 'Feet',
+		},
+		Weight: {
+			lbs: 'Pounds',
+			kg: 'Kilograms',
+			oz: 'Ounces',
+		},
+		Temperature: {
+			f: 'Fahrenheit',
+			c: 'Celsius',
+		},
+	};
+	const FT_M = 1200 / 3937;
+	const IN_CM = 2.54;
+	const FT_CM = FT_M * 100;
+	const FT_IN = 12;
+	const LBS_KG = 0.45359237;
+	const LBS_OZ = 16;
+	const OZ_KG = LBS_KG / LBS_OZ;
+	const CONVERSIONS = {
+		'in-cm': (v) => v * IN_CM,
+		'cm-in': (v) => v * (1 / IN_CM),
+		'ft-cm': (v) => v * FT_CM,
+		'cm-ft': (v) => v * (1 / FT_CM),
+		'ft-in': (v) => v * FT_IN,
+		'in-ft': (v) => v * (1 / FT_IN),
+		'lbs-kg': (v) => v * LBS_KG,
+		'kg-lbs': (v) => v * (1 / LBS_KG),
+		'oz-kg': (v) => v * OZ_KG,
+		'kg-oz': (v) => v * (1 / OZ_KG),
+		'lbs-oz': (v) => v * LBS_OZ,
+		'oz-lbs': (v) => v * (1 / LBS_OZ),
+		'c-f': (v) => v * (9 / 5) + 32,
+		'f-c': (v) => (v - 32) * (5 / 9),
+	};
+	const NUMBERS_REGEXP =
+		/\d+(?:[., \u00A0\u1680\u180E\u2000-\u200B\u202F\u205F\u3000\uFEFF]\d+)*/g;
+	const WHITESPACE_REGEXP =
+		/[ \u00A0\u1680\u180E\u2000-\u200B\u202F\u205F\u3000\uFEFF]+/g;
+	const inputTextarea =  (
+		document.getElementById('input')
+	);
+	const outputTextarea =  (
+		document.getElementById('output')
+	);
+	const fromSelect =  (
+		document.getElementById('from')
+	);
+	const toSelect =  (
+		document.getElementById('to')
+	);
+	const precisionInput =  (
+		document.getElementById('precision')
+	);
+	function round(num, precision = 0) {
+		const factor = 10 ** precision;
+		return Math.round((num + Number.EPSILON) * factor) / factor;
+	}
+	function populateSelects() {
+		let fromVal = '';
+		let toVal = '';
+		[fromSelect, toSelect].forEach((select) => {
+			Object.entries(GROUPS).forEach(([groupLabel, items], i) => {
+				const optgroup = document.createElement('optgroup');
+				optgroup.label = groupLabel;
+				Object.entries(items).forEach(([unit, label], j) => {
+					const option = document.createElement('option');
+					option.value = unit;
+					option.textContent = label;
+					optgroup.appendChild(option);
+					if (i === 0) {
+						if (select === fromSelect && j === 0) {
+							fromVal = unit;
+						}
+						if (select === toSelect && j === 1) {
+							toVal = unit;
+						}
+					}
+				});
+				select?.appendChild(optgroup);
+			});
+		});
+		fromSelect.value = fromVal;
+		toSelect.value = toVal;
+	}
+	function refreshSelectOptions() {
+		const fromGroup = getValueOptGroup(fromSelect);
+		toSelect.querySelectorAll('optgroup').forEach((group) => {
+			group.disabled = group.label !== fromGroup?.label;
+		});
+		if (
+			getValueOptGroup(toSelect)?.label !== fromGroup?.label ||
+			fromSelect.value === toSelect.value
+		) {
+			const newToGroupOptions =  (
+				toSelect.querySelector(`optgroup[label="${fromGroup?.label}"]`)
+					?.childNodes ?? []
+			);
+			for (const option of newToGroupOptions) {
+				if (option.value !== fromSelect.value) {
+					toSelect.value = option.value;
+					break;
+				}
+			}
+		}
+	}
+	function parseNumber(num) {
+		return Number.parseFloat(
+			num.replaceAll(WHITESPACE_REGEXP, '').replaceAll(/,/g, '.'),
+		);
+	}
+	function convertNumber(num) {
+		if (fromSelect.value === toSelect.value) {
+			return num;
+		}
+		const precision = Number.parseInt(precisionInput.value);
+		return round(
+			CONVERSIONS[`${fromSelect.value}-${toSelect.value}`]?.(num),
+			precision,
+		);
+	}
+	function updateResult() {
+		outputTextarea.value = inputTextarea.value.replace(NUMBERS_REGEXP, (num) =>
+			String(convertNumber(parseNumber(num))),
+		);
+	}
+	function getValueOptGroup(select) {
+		return  (
+			select.querySelector(`option[value="${select.value}"]`)?.parentElement
+		);
+	}
+	function onFromChange() {
+		refreshSelectOptions();
+		updateResult();
+	}
+	function bindEvents() {
+		inputTextarea.addEventListener('input', updateResult);
+		fromSelect.addEventListener('change', onFromChange);
+		toSelect.addEventListener('change', updateResult);
+		precisionInput.addEventListener('input', updateResult);
+	}
+	populateSelects();
+	refreshSelectOptions();
+	bindEvents();
+	updateResult();
+})();
+</script>
+	</body>
+</html>

@@ -1,0 +1,74 @@
+:root {
+	--body-bg: #fafafa;
+	--text-color: #333;
+	--field-bg: #fff;
+	--result-bg: #eaeaea;
+	--field-border: #666;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--body-bg: #222;
+		--text-color: #eee;
+		--field-bg: #333;
+		--result-bg: #111;
+		--field-border: #999;
+	}
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+
+body {
+	max-width: 60rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem;
+	background-color: var(--body-bg);
+	color: var(--text-color);
+	font-family: system-ui, sans-serif;
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+
+h1 {
+	font-size: 2rem;
+}
+
+div {
+	margin-top: 1rem;
+}
+
+input,
+textarea,
+select {
+	font: inherit;
+}
+select,
+input {
+	margin-block: 0.5rem;
+}
+option,
+optgroup {
+	font-size: 1rem;
+}
+
+input,
+textarea {
+	border: 1px solid var(--field-border);
+	border-radius: 0.25rem;
+	background-color: var(--field-bg);
+	color: inherit;
+}
+input {
+	padding: 0.125rem 0.5rem;
+}
+textarea {
+	display: block;
+	width: 100%;
+	padding: 0.75rem;
+	resize: vertical;
+}
+textarea[readonly] {
+	background-color: var(--result-bg);
+}

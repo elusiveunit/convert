@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="no-js">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Unit converter</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<noscript>Requires JavaScript</noscript>
+
+		<h1>Unit converter</h1>
+		<p>
+			All numbers in the entered text will be converted. Periods and commas are
+			treated as decimal separators.
+		</p>
+
+		<div>
+			<label for="input">Convert</label>
+			<textarea id="input" rows="5"></textarea>
+		</div>
+
+		<div>
+			<label for="from">From</label>
+			<select id="from"></select>
+
+			<label for="to">to</label>
+			<select id="to"></select>
+
+			<span>with</span>
+			<label for="precision">decimal precision</label>
+			<input type="number" id="precision" size="1" value="2" min="-9" max="9" />
+		</div>
+
+		<div>
+			<label for="output">Result:</label>
+			<textarea id="output" rows="5" readonly></textarea>
+		</div>
+
+		<script src="script.js"></script>
+	</body>
+</html>

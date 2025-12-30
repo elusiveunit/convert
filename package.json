@@ -1,0 +1,12 @@
+{
+	"name": "convert",
+	"version": "1.0.0",
+	"scripts": {
+		"start": "node dev-server.js",
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"build": "node build.js"
+	},
+	"devDependencies": {
+		"prettier": "~3.7.4"
+	}
+}
